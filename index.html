@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassFlow 系统优化与完善 · 期末上机考试成果汇报</title>
+<style>
+  :root{
+    --paper:#f2e8d7; --card:#fbf5e9; --card2:#f6ecdc; --ink:#3a1f1c; --muted:#7a5f53;
+    --line:#d8bfa8; --red:#8f2428; --deep:#5f1419; --gold:#b08a4f; --soft:#f3e0d6;
+    --ok:#3e6b52; --warn:#a35c21;
+    --serif:Georgia,"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--paper) repeating-linear-gradient(0deg,rgba(143,36,40,.02) 0 1px,transparent 1px 5px);font:15px/1.75 var(--serif)}
+  a{color:var(--red);text-decoration:none;border-bottom:1px dotted rgba(143,36,40,.45)}
+  a:hover{color:var(--deep);border-bottom-style:solid}
+
+  /* 报头 */
+  .masthead{background:linear-gradient(135deg,#4d1015,#8f2428 58%,#671a1f);color:#fbf3e4;border-bottom:4px double var(--gold);box-shadow:0 4px 16px rgba(61,17,18,.2)}
+  .mast-inner{max-width:1120px;margin:0 auto;padding:28px 22px 24px;display:flex;align-items:center;gap:22px;position:relative}
+  .mast-mark{width:62px;height:62px;flex:0 0 62px;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;text-align:center;font:700 15px/1.15 var(--serif);letter-spacing:.08em;color:#f3e0c2}
+  .eyebrow{font-size:12px;letter-spacing:.28em;color:#e6c79b;margin:0 0 6px}
+  .masthead h1{margin:0;font-size:30px;letter-spacing:.1em;font-weight:700}
+  .masthead .sub{margin:6px 0 0;font-size:13px;color:#f1dcc6;letter-spacing:.04em}
+  .seal{position:absolute;right:26px;top:26px;width:74px;height:74px;border:3px double #e9b9a8;color:#f6d7c9;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.2;letter-spacing:.12em;transform:rotate(-11deg);opacity:.92}
+
+  /* 导航 */
+  nav{background:#f7eee0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .nav-inner{max-width:1120px;margin:0 auto;padding:0 22px;display:flex;gap:4px;flex-wrap:wrap}
+  nav a{display:inline-block;padding:11px 14px;color:var(--deep);border:0;font-size:13px;letter-spacing:.06em}
+  nav a:hover{background:var(--soft)}
+
+  main{max-width:1120px;margin:0 auto;padding:26px 22px 60px}
+  section{margin-bottom:34px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:16px;position:relative}
+  .sec-head::after{content:"";position:absolute;left:0;bottom:-5px;width:100%;border-bottom:1px solid var(--gold)}
+  .sec-no{background:var(--red);color:#fbf3e4;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 28px}
+  .sec-head h2{margin:0;font-size:20px;letter-spacing:.08em;color:var(--deep)}
+  .sec-head .en{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-left:auto;text-transform:uppercase}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 20px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(143,36,40,.15),0 2px 8px rgba(74,37,26,.05)}
+  .muted{color:var(--muted);font-size:13px}
+  .code{font-family:var(--mono);font-size:12px;background:#f3e2d6;color:var(--deep);padding:1px 5px;border-radius:2px}
+
+  /* 数字条 */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .metric{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);padding:14px 16px;text-align:center}
+  .metric b{display:block;font-size:30px;color:var(--red);line-height:1.2}
+  .metric span{font-size:12px;color:var(--muted);letter-spacing:.06em}
+
+  .lead{font-size:15px;margin:0 0 12px}
+  .quote-red{border-left:3px solid var(--red);background:var(--card2);padding:10px 16px;margin:12px 0;font-size:15px;color:var(--deep)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{border:1px solid var(--line);background:#f6ecdc;padding:3px 10px;font-size:12px;color:var(--deep)}
+  .chip b{color:var(--red)}
+
+  /* A1-A5 卡片 */
+  .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .item{background:var(--card);border:1px solid var(--line);padding:16px 18px;position:relative;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(143,36,40,.12)}
+  .item::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:var(--red)}
+  .item h3{margin:0 0 8px;font-size:16px;color:var(--deep);letter-spacing:.04em}
+  .item .badge{display:inline-block;background:var(--red);color:#fbf3e4;font-size:11px;padding:1px 7px;margin-right:8px;letter-spacing:.08em}
+  .item dl{margin:0;font-size:13px}
+  .item dt{color:var(--red);font-weight:700;margin-top:8px}
+  .item dd{margin:2px 0 0;color:var(--ink)}
+  .item .verify{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--red);color:#fbf3e4;font-weight:600;letter-spacing:.05em}
+  tbody tr:nth-child(even){background:var(--card2)}
+  .tag{display:inline-block;border:1px solid var(--line);background:#f6ecdc;padding:1px 7px;font-size:11px;color:var(--deep)}
+
+  /* 演示区 */
+  .demo-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .btn{display:inline-block;background:var(--red);color:#fbf3e4;border:1px solid var(--deep);padding:9px 18px;font:14px/1.4 var(--serif);letter-spacing:.06em;cursor:pointer}
+  .btn:hover{background:var(--deep);color:#fbf3e4;border-bottom:0}
+  .btn.alt{background:var(--card2);color:var(--deep);border-color:var(--line)}
+  .frame-wrap{border:3px double var(--gold);background:#fffaf1;padding:6px}
+  iframe{width:100%;height:980px;border:0;display:block;background:var(--paper)}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+  .steps li{counter-increment:step;background:var(--card2);border:1px solid var(--line);padding:8px 12px 8px 38px;position:relative;font-size:13px}
+  .steps li::before{content:"零" counter(step);position:absolute;left:8px;top:8px;color:var(--red);font-weight:700;font-size:12px}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .note{background:#f6e4d8;border:1px solid var(--line);border-left:4px solid var(--red);padding:10px 14px;font-size:13px}
+  .sign{text-align:right;color:var(--deep);font-size:13px;margin-top:10px;letter-spacing:.06em}
+  footer{border-top:3px double var(--gold);background:#f7eee0;color:var(--muted);text-align:center;padding:18px;font-size:12px;letter-spacing:.06em}
+  @media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.seal{display:none}.masthead h1{font-size:23px}iframe{height:760px}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-mark">ISAD<br>2026</div>
+    <div>
+      <p class="eyebrow">信息系统分析与设计 · 期末上机考试成果汇报</p>
+      <h1>ClassFlow 系统优化与完善</h1>
+      <p class="sub">选题：课堂数据仓与公平互动增强　｜　学号 2503408028　姓名 李子妍</p>
+    </div>
+    <div class="seal">现场<br>可演示</div>
+  </div>
+</header>
+
+<nav><div class="nav-inner">
+  <a href="#overview">壹 · 选题概览</a>
+  <a href="#improvements">贰 · 五项改进</a>
+  <a href="#demo">叁 · 现场演示</a>
+  <a href="#deliverables">肆 · 交付清单</a>
+  <a href="#verify">伍 · 实测验收</a>
+  <a href="#author">陆 · 本人设计理由</a>
+  <a href="#todo">柒 · 提交待办</a>
+</div></nav>
+
+<main>
+<section id="overview">
+  <div class="sec-head"><span class="sec-no">壹</span><h2>选题概览与得分策略</h2><span class="en">Overview</span></div>
+  <div class="metrics">
+    <div class="metric"><b>A1–A5</b><span>五项改进全落地</span></div>
+    <div class="metric"><b>31 / 31</b><span>自动化测试通过</span></div>
+    <div class="metric"><b>0</b><span>凭据扫描命中数</span></div>
+    <div class="metric"><b>D1–D8</b><span>八份交付文档</span></div>
+  </div>
+  <div class="panel">
+    <p class="lead">以 v1.0 基线为起点，围绕「课堂数据仓与公平互动增强」同时覆盖<strong>重点方向 1（过程化课堂数据入仓）</strong>与<strong>重点方向 2（公平与智能）</strong>，在名单、互动同步、教师身份、统计与数据归档五个环节补齐真实课堂所需的健壮性。</p>
+    <div class="quote-red">「名单导入把表头当学生、重复学号混过去，就加了逐行校验；弹幕会重复、断网就停摆，补了去重、降级和补拉；教师码写死在代码里，改成随机生成再哈希；答题统计加上占比、正确率和 CSV 导出；把课堂记录脱敏归档，用固定种子做可复现点名。改完踏实多了，不怕掉链子。」<div class="sign">—— 李子妍（本人设计理由，见 D4 §五）</div></div>
+    <div class="chips">
+      <span class="chip"><b>实施分</b> A1–A5 五项全做</span>
+      <span class="chip"><b>加分项</b> 第三项改进 +3 · 完整入仓 +3 · 公平机制 +3 · 自动化测试 +3</span>
+      <span class="chip"><b>安全边界</b> 不写线上生产数据 · 前端不托管 PAT</span>
+    </div>
+  </div>
+</section>
+
+<section id="improvements">
+  <div class="sec-head"><span class="sec-no">贰</span><h2>五项改进详解</h2><span class="en">A1 – A5</span></div>
+  <div class="items">
+    <article class="item">
+      <h3><span class="badge">A1</span>名单导入健壮性</h3>
+      <dl>
+        <dt>原问题</dt><dd><code>parseRosterText()</code> 把表头当学生，重复学号、非法学号、专业缺省静默通过。</dd>
+        <dt>改法</dt><dd>新增 <code>isHeaderRow()</code> 表头识别与列映射；<code>analyzeRows()</code> 逐行校验 10 位数字学号、追加模式判重、专业缺省补「未填写」，输出行号、原因与成功/跳过汇总。</dd>
+      </dl>
+      <div class="verify">验收：TC-01~05、TC-27（500 行解析 ≤1000 ms）</div>
+    </article>
+    <article class="item">
+      <h3><span class="badge">A2</span>云端互动可靠性</h3>
+      <dl>
+        <dt>原问题</dt><dd>2000 ms 固定轮询无去重、无失败降级、无可见性补拉，定时器可能叠加。</dd>
+        <dt>改法</dt><dd>按消息 ID + 业务指纹双重去重；连续 3 次失败触发降级提示；<code>resyncOnVisible()</code> 补拉遗漏消息；单一定时器；答卷按 <code>question_id|display_name</code> 防重复。</dd>
+      </dl>
+      <div class="verify">验收：TC-06~11，可注入重复消息与 3 次连续失败</div>
+    </article>
+    <article class="item">
+      <h3><span class="badge">A3</span>教师身份改进</h3>
+      <dl>
+        <dt>原问题</dt><dd>前端固定明文常量做字符串相等比对，F12 可见且永久不变。</dd>
+        <dt>改法</dt><dd>每次进入教师端运行时生成 6 位一次性课堂码 + 12 位随机盐，仅保存 <code>sha256Hex(code + salt)</code>；<code>scanSecrets()</code> 分段拼接正则自查。UI 明示「仅 UI 角色隔离，非服务端鉴权」。</dd>
+      </dl>
+      <div class="verify">验收：TC-12~16，全仓凭据扫描 0 命中</div>
+    </article>
+    <article class="item">
+      <h3><span class="badge">A4</span>答题统计增强</h3>
+      <dl>
+        <dt>原问题</dt><dd>答卷主要留存本地，无选项占比、正确率、CSV 导出与空状态。</dd>
+        <dt>改法</dt><dd><code>summarizeAnswers()</code> 统计各选项人数/占比与正确率；<code>buildStatsCsv()</code> 输出 UTF-8 BOM CSV；<code>simulateAnswers()</code> 按指定答对/答错人数确定性生成模拟答卷；学生端 <code>fetchQuestions()</code> 剥离 <code>answer_index</code>。</dd>
+      </dl>
+      <div class="verify">验收：TC-17~21、TC-28~31（18 对 7 错 → 正确率 72.0%）</div>
+    </article>
+    <article class="item">
+      <h3><span class="badge">A5</span>课堂数据入仓 + 公平点名</h3>
+      <dl>
+        <dt>原问题</dt><dd>课堂过程无统一文本记录，单次覆盖式上传不可追溯，点名缺少公平依据。</dd>
+        <dt>改法</dt><dd><code>buildArchive()</code> 按 <code>data/sessions/{课堂号}/{日期}/</code> 输出 6 类脱敏文本（学号掩码 <code>2503****028</code>、题目剥离答案列）；<code>pickRandomStudent()</code> 用固定种子可复现点名，排除请假/缺勤且本轮不重复。</dd>
+      </dl>
+      <div class="verify">验收：TC-22~26，同输入归档与同种子点名均可复现</div>
+    </article>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="sec-head"><span class="sec-no">叁</span><h2>现场可演示成果</h2><span class="en">Live Demo</span></div>
+  <div class="panel">
+    <div class="demo-bar">
+      <a class="btn" href="05-实施成果/demo.html" target="_blank">独立窗口打开演示页</a>
+      <span class="muted">零外部依赖、离线可跑、默认本地 Mock（不写线上生产数据）；页面顶部随机生成一次性课堂码</span>
+    </div>
+    <ol class="steps">
+      <li>输入随机课堂码 → 进入教师端 →「凭据自查」显示 0（A3，约 40 秒）</li>
+      <li>「校验并导入」→ 指认行号、重复/非法学号、专业缺省与汇总（A1，约 60 秒）</li>
+      <li>发弹幕 → 注入重复 → 注入 3 次失败观察降级 → 可见补拉（A2，约 90 秒）</li>
+      <li>展示空状态 → 输入答对/答错人数生成模拟答卷 → 导出 CSV（A4，约 60 秒）</li>
+      <li>生成 6 类脱敏归档 → 相同种子点名两次结果一致（A5，约 90 秒）</li>
+    </ol>
+    <div class="frame-wrap" style="margin-top:16px">
+      <iframe src="05-实施成果/demo.html" title="ClassFlow 优化版现场演示"></iframe>
+    </div>
+    <p class="muted" style="margin:8px 0 0">若内嵌预览受浏览器限制，请点击上方「独立窗口打开演示页」。</p>
+  </div>
+</section>
+
+<section id="deliverables">
+  <div class="sec-head"><span class="sec-no">肆</span><h2>D1–D8 交付清单</h2><span class="en">Deliverables</span></div>
+  <div class="panel">
+  <table>
+    <thead><tr><th style="width:80px">编号</th><th style="width:220px">文件</th><th>主要内容</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag">D1</span></td><td><a href="01-规划与可行性.md">01-规划与可行性.md</a></td><td>5 个带文件/函数证据的痛点、3 个可检验目标、MoSCoW（含 3 项 Won't）、四维可行性、3 项风险与 3 个里程碑</td></tr>
+      <tr><td><span class="tag">D2</span></td><td><a href="02-需求分析.md">02-需求分析.md</a></td><td>3 类参与者 12 个用例、6 条用户故事各 ≥2 条验收标准、FR-01~FR-14、NFR-01~NFR-07、9 条 Must 追踪矩阵</td></tr>
+      <tr><td><span class="tag">D3</span></td><td><a href="03-总体设计.md">03-总体设计.md</a></td><td>五部分架构图与信任边界、五子系统及输入输出、三个「为什么」权衡、云端与本地接口四要素清单</td></tr>
+      <tr><td><span class="tag">D4</span></td><td><a href="04-详细设计.md">04-详细设计.md</a></td><td>ER 图、<code>cf_classroom</code> DDL、6 类归档规范、两张时序图、线框稿与异常态状态图、威胁模型、本人设计理由</td></tr>
+      <tr><td><span class="tag">D5</span></td><td><a href="05-实施成果/README.md">05-实施成果/</a> · <a href="CHANGELOG.md">CHANGELOG.md</a></td><td><code>classflow.js</code> / <code>classflow-cloud.js</code> / <code>classflow-cloud-mock.js</code>、<code>demo.html</code>、自动化测试、6 类脱敏示例归档、变更日志</td></tr>
+      <tr><td><span class="tag">D6</span></td><td><a href="06-测试报告.md">06-测试报告.md</a></td><td>五类 31 条用例与执行记录、4 个真实缺陷报告、v1.0 八项回归检查、安全与兼容验证</td></tr>
+      <tr><td><span class="tag">D7</span></td><td><a href="07-部署交付.md">07-部署交付.md</a></td><td>交付与入仓流程、sharecode 传递要求、回滚方案、6 项监控指标、时间日志与现场演示验证空表</td></tr>
+      <tr><td><span class="tag">D8</span></td><td><a href="08-AI交互过程证明.md">08-AI交互过程证明.md</a></td><td>如实记录本次 16:17 起的真实交互、人机分工表、核验记录与原始输出附件索引</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="verify">
+  <div class="sec-head"><span class="sec-no">伍</span><h2>实测与核验</h2><span class="en">Verification</span></div>
+  <div class="cols">
+    <div class="panel">
+      <h3 style="margin:0 0 8px;color:var(--deep)">自动化验收</h3>
+      <p class="muted" style="margin:0 0 8px">运行命令：<span class="code">node tests/run-tests.js</span></p>
+      <table>
+        <thead><tr><th>项目</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td><code>node --check</code>（4 个 JS 文件）</td><td>全部通过</td></tr>
+          <tr><td>TC-01~TC-31</td><td><strong>31 PASS / 0 FAIL</strong></td></tr>
+          <tr><td>首轮暴露缺陷</td><td>3 类真实缺陷已修复并回归</td></tr>
+          <tr><td>全仓凭据扫描</td><td><strong>0 命中</strong></td></tr>
+          <tr><td>归档脱敏</td><td>学号掩码 <code>2503****028</code>，题目剥离 <code>answer_index</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;color:var(--deep)">已修复的 4 个真实缺陷</h3>
+      <ol style="padding-left:20px;margin:0;font-size:13px">
+        <li>名单表头行被当成学生数据导入 → 补 <code>isHeaderRow()</code> 识别；</li>
+        <li>不同 ID 的重复弹幕未过滤 → 补业务指纹去重；</li>
+        <li>直接拉取失败未计入降级状态 → 将 <code>fetch*</code> 纳入失败计数并避免双重计数；</li>
+        <li>A4 示例题缺 <code>answer_index</code> 导致正确率恒为 0 → 补答案列与按人数生成模拟答卷。</li>
+      </ol>
+      <div class="note" style="margin-top:12px"><strong>残余风险（答辩需如实说明）</strong>：一次性课堂码 + SHA-256 仅用于 UI 角色隔离，<strong>非服务端鉴权</strong>，不得用于高利害成绩裁定；本期前端不托管 PAT、不直写线上生产数据。</div>
+    </div>
+  </div>
+</section>
+
+<section id="author">
+  <div class="sec-head"><span class="sec-no">陆</span><h2>本人设计理由</h2><span class="en">Author's Note</span></div>
+  <div class="panel">
+    <p style="margin:0 0 8px" class="muted">以下文字由李子妍本人撰写，AI 原样录入、未润色未代笔（D4 §五）：</p>
+    <div class="quote-red" style="font-size:16px;line-height:2">名单导入把表头当学生、重复学号混过去，就加了逐行校验；弹幕会重复、断网就停摆，补了去重、降级和补拉；教师码写死在代码里，改成随机生成再哈希；答题统计加上占比、正确率和 CSV 导出；把课堂记录脱敏归档，用固定种子做可复现点名。改完踏实多了，不怕掉链子。</div>
+  </div>
+</section>
+
+<section id="todo">
+  <div class="sec-head"><span class="sec-no">柒</span><h2>提交前待办</h2><span class="en">Checklist</span></div>
+  <div class="panel">
+    <ol style="padding-left:22px;margin:0;font-size:14px">
+      <li><strong>课堂现场演示与验证</strong>：当场运行演示页、展示仓库提交记录与 AI 交互记录、简要陈述设计思路；演示后据实填写 D7 验证表（时间/地点/验证人/运行结果/提问答复）。</li>
+      <li><strong>建立 GitHub 仓库并提交 Issue</strong>：推送本目录至公开仓库 <span class="code">isad-classflow-2503408028</span>，在课程指定仓库发 Issue，标题 <span class="code">[期末上机] 2503408028-李子妍</span>，附仓库链接、D8 路径与现场验证情况。</li>
+      <li><strong>D8 原始对话导出</strong>：从 WorkBuddy 导出本次会话放入 <span class="code">08-AI交互过程证明/</span>，与逐轮记录核对一致；PAT 与密钥不得进入仓库。</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div>信息系统分析与设计 · 期末上机考试　｜　2503408028 李子妍　｜　2026-12-25</div>
+  <div style="margin-top:4px">ClassFlow 优化版 · 课堂数据仓与公平互动增强 · 复古朱砂纪念版</div>
+</footer>
+</body>
+</html>

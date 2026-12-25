@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassFlow 优化版 · 现场演示（A1–A5）</title>
+<style>
+  :root{--bg:#f2e8d7;--card:#fbf5e9;--ink:#3a1f1c;--muted:#7a5f53;--line:#d8bfa8;--brand:#8f2428;--deep:#5f1419;--ok:#3e6b52;--warn:#a35c21;--err:#9b2226;--soft:#f3e0d6;--gold:#b08a4f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,rgba(143,36,40,.022) 0 1px,transparent 1px 4px);color:var(--ink);font:14px/1.6 Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+  header{background:linear-gradient(135deg,#5f1419,#8f2428 60%,#6d1b20);color:#fbf3e4;padding:18px 24px;border-bottom:3px double var(--gold);box-shadow:0 3px 12px rgba(61,17,18,.18)}
+  header h1{margin:0;font-size:20px;letter-spacing:.06em}
+  header p{margin:4px 0 0;opacity:.9;font-size:13px}
+  .badge{display:inline-block;background:rgba(251,243,228,.16);border:1px solid rgba(176,138,79,.7);border-radius:2px;padding:2px 10px;font-size:12px;margin-left:8px}
+  main{max-width:1180px;margin:18px auto;padding:0 16px 40px}
+  .gate,.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:16px 18px;margin-bottom:14px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(143,36,40,.16),0 2px 6px rgba(74,37,26,.06)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;letter-spacing:.03em}
+  h2 .tag{background:var(--brand);color:#fbf3e4;border-radius:2px;padding:1px 8px;font-size:12px;letter-spacing:.05em}
+  .muted{color:var(--muted);font-size:12px}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3e2d6;color:var(--deep);padding:1px 5px;border-radius:2px;font-size:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  button,.btn{background:var(--brand);color:#fbf3e4;border:1px solid var(--deep);border-radius:2px;padding:9px 14px;min-height:40px;font:13px/1.4 Georgia,"Songti SC","STSong",serif;letter-spacing:.04em;cursor:pointer}
+  button:hover{background:var(--deep)}
+  button.secondary{background:#f0dfd5;color:var(--deep);border-color:var(--line)}
+  button.ghost{background:#f7efe1;color:var(--ink);border-color:var(--line)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  input,textarea,select{border:1px solid var(--line);border-radius:2px;padding:8px 10px;min-height:40px;font:13px/1.4 inherit;width:100%;background:#fffaf1;color:var(--ink)}
+  textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+  .field{flex:1;min-width:160px}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  th{background:#f1e4d4;color:var(--deep);font-weight:600}
+  .pill{display:inline-block;border-radius:2px;padding:1px 8px;font-size:12px}
+  .pill.ok{background:#e4ecd9;color:var(--ok)}
+  .pill.warn{background:#f4e3ca;color:var(--warn)}
+  .pill.err{background:#f6dada;color:var(--err)}
+  .log{background:#2a1a18;color:#f0dec2;border:1px solid var(--gold);border-radius:2px;padding:10px 12px;height:150px;overflow:auto;font:12px/1.6 ui-monospace,Menlo,monospace}
+  .status{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+  .status span{border:1px solid var(--line);border-radius:2px;padding:4px 10px;background:#f6ecdc;font-size:12px}
+  .steps{font-size:13px;color:var(--muted);padding-left:20px;margin:6px 0 0}
+  .steps li{margin:4px 0}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ClassFlow 优化版 · 现场演示 <span class="badge">A1–A5 五项全做</span></h1>
+  <p>课堂数据仓与公平互动增强 · 离线本地 Mock，不写线上生产数据 · 学号 2503408028 李子妍</p>
+</header>
+<main>
+  <section class="gate">
+    <h2><span class="tag">A3</span> 一次性课堂码 + 加盐 SHA-256 <button class="ghost" id="btnScan" style="margin-left:auto;min-height:32px;padding:5px 10px">凭据自查</button></h2>
+    <div class="row">
+      <div class="field"><label class="muted">输入本次演示课堂码</label><input id="classCode" placeholder="见右侧随机生成课堂码"></div>
+      <button id="btnEnter" style="align-self:flex-end">进入教师端</button>
+      <button class="secondary" id="btnRefresh" style="align-self:flex-end">重新生成课堂码</button>
+    </div>
+    <p class="muted">本次一次性课堂码：<span class="code" id="demoCode">生成中…</span>　摘要：<span class="code" id="demoDigest">—</span></p>
+    <p class="muted">安全边界：仅用于 UI 角色隔离，<strong>非服务端鉴权</strong>；源码与控制台不含明文口令或密钥，每次进入教师端轮换新码。</p>
+    <div id="scanResult" class="muted"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="tag">A1</span> 名单导入与行级校验</h2>
+      <p class="muted">示例含 2 条重复学号、1 条非法学号、1 条专业缺省（均为虚构学号）。</p>
+      <textarea id="rosterText">学号,姓名,专业
+2503990001,张一,信息资源管理
+2503990002,张二,档案学
+2503990001,张一重复,信息资源管理
+25039999,学号非法,图书馆学
+2503990003,张三,
+2503990004,张四,信息资源管理
+2503990002,张二重复,档案学</textarea>
+      <div class="row"><button id="btnRoster">校验并导入</button><span id="rosterSummary" class="muted"></span></div>
+      <table id="rosterErrors"><thead><tr><th>行号</th><th>学号</th><th>原因</th></tr></thead><tbody><tr><td colspan="3" class="muted">尚未校验</td></tr></tbody></table>
+      <p class="muted" id="majorHint"></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="tag">A2</span> 互动同步与故障注入</h2>
+      <div class="status">
+        <span>同步状态：<b id="syncState">正常</b></span>
+        <span>活跃定时器：<b id="timerCount">0</b></span>
+        <span>已接收弹幕：<b id="dmCount">0</b></span>
+      </div>
+      <div class="row"><input id="dmText" placeholder="输入弹幕内容（≤200字）"><button id="btnSendDm">发送</button></div>
+      <div class="row">
+        <button class="secondary" id="btnDup">注入重复消息</button>
+        <button class="secondary" id="btnFailNext">注入 3 次失败</button>
+        <button class="secondary" id="btnVisible">模拟可见补拉</button>
+        <button class="ghost" id="btnStartPoll">启动轮询</button>
+      </div>
+      <div id="dmList" style="max-height:150px;overflow:auto;margin-top:8px"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="tag">A4</span> 答题统计增强</h2>
+      <p class="muted">示例题：下列哪项最能体现「过程化课堂数据入仓」的价值？</p>
+      <div class="status">
+        <span>作答人数：<b id="ansTotal">0</b></span>
+        <span>答对：<b id="ansCorrect">0</b></span>
+        <span>答错：<b id="ansWrong">0</b></span>
+        <span>正确率：<b id="ansAcc">0%</b></span>
+      </div>
+      <div class="row">
+        <div class="field" style="max-width:150px"><label class="muted" for="ansCorrectInput">模拟答对人数</label><input id="ansCorrectInput" type="number" min="0" max="1000" value="18"></div>
+        <div class="field" style="max-width:150px"><label class="muted" for="ansWrongInput">模拟答错人数</label><input id="ansWrongInput" type="number" min="0" max="1000" value="7"></div>
+        <button id="btnSimulate" style="align-self:flex-end">按人数生成模拟答卷</button>
+      </div>
+      <table id="statsTable"><thead><tr><th>选项</th><th>人数</th><th>占比</th><th>判定</th></tr></thead><tbody></tbody></table>
+      <div class="row"><button class="secondary" id="btnSeedAnswers">载入 3 份示例答卷</button><button class="secondary" id="btnClearAnswers">清空（演示空状态）</button><button id="btnCsv">导出 CSV</button></div>
+      <p class="muted" id="emptyHint"></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="tag">A5</span> 课堂数据入仓与公平随机点名</h2>
+      <div class="row">
+        <button id="btnArchive">生成脱敏归档</button>
+        <span class="muted">路径：<span class="code" id="archiveBase">data/sessions/DEMO/YYYY-MM-DD/</span></span>
+      </div>
+      <div id="archiveFiles" class="muted" style="margin:6px 0"></div>
+      <div class="row">
+        <div class="field"><label class="muted">点名种子（可复现）</label><input id="seed" value="CLASSFLOW-2026-W16"></div>
+        <button id="btnPick" style="align-self:flex-end">可复现点名</button>
+        <button class="ghost" id="btnPickReset" style="align-self:flex-end">重置本轮</button>
+      </div>
+      <p id="pickResult" class="muted">规则：固定种子 + 当前名单顺序，排除请假/缺勤，本轮不重复。</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>运行日志与演示顺序（约 6 分钟）</h2>
+    <ol class="steps">
+      <li>进入课堂：展示一次性课堂码与 SHA-256 摘要、点击「凭据自查」，说明源码无明文口令（A3，约 40 秒）。</li>
+      <li>名单导入：点击「校验并导入」，逐条指出行号、重复/非法学号、专业缺省与成功/跳过汇总（A1，约 60 秒）。</li>
+      <li>同步可靠性：发弹幕 →「注入重复消息」→「注入 3 次失败」观察降级 →「模拟可见补拉」恢复，展示定时器数恒为 1（A2，约 90 秒）。</li>
+      <li>统计增强：先展示空状态 → 输入「模拟答对 / 答错人数」点「按人数生成模拟答卷」→ 观察选项分布、占比与正确率 →「导出 CSV」（A4，约 60 秒）。</li>
+      <li>数据入仓与公平点名：「生成脱敏归档」展示 6 类文件与掩码学号 → 相同种子点名两次结果一致（A5，约 90 秒）。</li>
+    </ol>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+
+<script src="classflow.js"></script>
+<script src="classflow-cloud-mock.js"></script>
+<script src="classflow-cloud.js"></script>
+<script>
+(function(){
+  "use strict";
+  var CF = window.ClassFlow, CLOUD = window.ClassFlowCloud, MOCK = window.ClassFlowMockClient;
+  var $ = function(id){ return document.getElementById(id); };
+  var roster = [], usedPicks = [], lastStats = null;
+  var demoStudents = [
+    {"学号":"2503990001","姓名":"张一","专业":"信息资源管理"},
+    {"学号":"2503990002","姓名":"张二","专业":"档案学"},
+    {"学号":"2503990003","姓名":"张三","专业":"未填写"},
+    {"学号":"2503990004","姓名":"张四","专业":"信息资源管理"}
+  ];
+  var demoAttendance = [
+    {"学号":"2503990001","状态":"正常","备注":"","operator":"演示教师"},
+    {"学号":"2503990002","状态":"正常","备注":"","operator":"演示教师"},
+    {"学号":"2503990003","状态":"请假","备注":"病假","operator":"演示教师"},
+    {"学号":"2503990004","状态":"正常","备注":"","operator":"演示教师"}
+  ];
+  var demoQuestion = { id:1, stem:"下列哪项最能体现过程化课堂数据入仓的价值？", options:JSON.stringify(["仅提升发送速度","让课堂过程可版本化、可追溯、可审计","取代云端实时互动","自动为每位同学打分"]), answer_index:1, published:true, created_at:"2026-12-25T08:00:00.000Z" };
+  var demoAnswers = [
+    {id:1,question_id:1,display_name:"2503990001",choice:1,created_at:"2026-12-25T08:01:00.000Z"},
+    {id:2,question_id:1,display_name:"2503990002",choice:1,created_at:"2026-12-25T08:01:10.000Z"},
+    {id:3,question_id:1,display_name:"2503990004",choice:0,created_at:"2026-12-25T08:01:20.000Z"}
+  ];
+
+  function log(msg){
+    var box = $("log");
+    var t = new Date().toTimeString().slice(0,8);
+    box.insertAdjacentHTML("afterbegin", "["+t+"] "+msg+"\n");
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+  CLOUD.setClient(MOCK);
+  CLOUD.setHandlers({
+    onDegrade: function(){ $("syncState").textContent="降级（重试中）"; $("syncState").style.color="#a35c21"; log("同步连续失败，已触发降级提示，未新建定时器"); },
+    onRecover: function(){ $("syncState").textContent="正常"; $("syncState").style.color="#3e6b52"; log("同步恢复，可见性补拉完成"); }
+  });
+
+  function refreshCode(){
+    CLOUD.generateClassCode().then(function(o){
+      $("demoCode").textContent = o.code;
+      $("demoDigest").textContent = o.digest.slice(0,16)+"…";
+      log("已生成一次性课堂码与加盐 SHA-256 摘要"+(o.weak?"（离线降级摘要）":""));
+    });
+  }
+  refreshCode();
+  $("btnRefresh").onclick = refreshCode;
+  $("btnEnter").onclick = function(){
+    CLOUD.checkTeacherCode($("classCode").value).then(function(ok){
+      if(!ok){ log("课堂码校验失败：拒绝进入教师端"); $("classCode").focus(); return; }
+      CLOUD.setIdentity("teacher");
+      log("课堂码校验通过：进入教师端（UI 角色隔离，非服务端鉴权）");
+      refreshCode();
+    });
+  };
+  $("btnScan").onclick = function(){
+    var scripts = Array.prototype.map.call(document.querySelectorAll("script[src]"),function(s){return s.src;}).join("\n");
+    var body = document.documentElement.innerHTML;
+    var r = CF.scanSecrets(body + "\n" + scripts);
+    $("scanResult").innerHTML = "凭据自查命中：<span class='pill "+(r.count?"err":"ok")+"'>"+r.count+"</span>";
+    log("凭据自查命中 "+r.count+" 处");
+  };
+
+  $("btnRoster").onclick = function(){
+    var parsed = CF.parseRosterText($("rosterText").value);
+    var res = CF.analyzeRows(parsed, CF.guessMapping(parsed), []);
+    roster = res.valid;
+    $("rosterSummary").textContent = CF.skipSummary(res);
+    var tb = $("rosterErrors").querySelector("tbody");
+    tb.innerHTML = res.errors.length ? res.errors.map(function(e){
+      return "<tr><td>"+e.line+"</td><td class='code'>"+esc(e.sid)+"</td><td><span class='pill err'>"+esc(e.reason)+"</span></td></tr>";
+    }).join("") : "<tr><td colspan='3'><span class='pill ok'>无错误行</span></td></tr>";
+    $("majorHint").textContent = res.missingMajor.length ? "专业缺省已补「未填写」："+res.missingMajor.map(function(m){return "第"+m.line+"行";}).join("、") : "";
+    log("名单校验完成："+CF.skipSummary(res));
+  };
+
+  function renderDanmaku(){
+    var rows = MOCK.dump().cf_danmaku;
+    $("dmCount").textContent = rows.length;
+    $("timerCount").textContent = CLOUD.getTimerCount();
+    $("dmList").innerHTML = rows.slice(-8).reverse().map(function(d){
+      return "<div style='border-bottom:1px solid #e2cfba;padding:4px 0'>"+esc(d.nickname)+"："+esc(d.content)+"</div>";
+    }).join("") || "<p class='muted'>暂无弹幕</p>";
+  }
+  $("btnSendDm").onclick = function(){
+    CLOUD.sendDanmaku("DEMO", $("dmText").value || "过程化数据入仓让课堂可追溯", "演示同学").then(function(){ $("dmText").value=""; renderDanmaku(); log("发送弹幕成功"); },function(e){ log("发送失败："+e.message); });
+  };
+  $("btnDup").onclick = function(){ MOCK.duplicateLastDanmaku(); renderDanmaku(); log("已注入重复消息，按消息 ID 去重后不重复上墙"); };
+  $("btnFailNext").onclick = function(){ MOCK.failNext(3); log("已注入 3 次连续失败，下一轮轮询将触发降级"); };
+  $("btnVisible").onclick = function(){ CLOUD.resyncOnVisible("DEMO",function(){}).then(function(rows){ renderDanmaku(); log("可见性补拉完成，新增 "+rows.length+" 条并去重"); }); };
+  $("btnStartPoll").onclick = function(){
+    CLOUD.poll(function(){ return CLOUD.fetchDanmaku("DEMO"); }, 2000);
+    renderDanmaku(); log("启动单一轮询定时器（重复点击不叠加）");
+  };
+  renderDanmaku();
+
+  function renderStats(){
+    var answers = MOCK.dump().cf_answers;
+    lastStats = CF.summarizeAnswers(answers, demoQuestion);
+    var wrong = lastStats.total - lastStats.correctCount;
+    $("ansTotal").textContent = lastStats.total;
+    $("ansCorrect").textContent = lastStats.correctCount;
+    $("ansWrong").textContent = wrong;
+    $("ansAcc").textContent = lastStats.accuracy + "%";
+    var correctIdx = Number(demoQuestion.answer_index);
+    $("statsTable").querySelector("tbody").innerHTML = lastStats.options.map(function(o,i){
+      var mark = i === correctIdx ? "<span class='pill ok'>正确选项</span>" : "<span class='muted'>干扰项</span>";
+      return "<tr><td>"+esc(o.label)+"</td><td>"+o.count+"</td><td>"+o.ratio+"%</td><td>"+mark+"</td></tr>";
+    }).join("");
+    $("emptyHint").textContent = lastStats.empty ? "空状态：暂无作答，统计不报错" : "答对 "+lastStats.correctCount+" 人 / 答错 "+wrong+" 人；题号 "+demoQuestion.id+"（教师端示例，答案列已对学生端剥离）";
+  }
+  function seedAnswers(list){
+    MOCK.reset();
+    MOCK.database.from("cf_questions").insert(Object.assign({room:"DEMO"}, demoQuestion));
+    list.forEach(function(a){ MOCK.database.from("cf_answers").insert(Object.assign({room:"DEMO"},a)); });
+    renderStats(); renderDanmaku();
+  }
+  $("btnSimulate").onclick = function(){
+    try{
+      var sim = CF.simulateAnswers(demoQuestion, $("ansCorrectInput").value, $("ansWrongInput").value, "DEMO-SIM");
+      seedAnswers(sim.answers);
+      log("按人数生成模拟答卷："+sim.correctCount+" 人对 / "+sim.wrongCount+" 人错，共 "+sim.total+" 份，正确率 "+lastStats.accuracy+"%");
+    }catch(e){ log("模拟答卷参数错误："+e.message); }
+  };
+  $("btnSeedAnswers").onclick = function(){
+    seedAnswers(demoAnswers); log("已载入 3 份示例答卷（2 对 1 错），空状态解除");
+  };
+  $("btnClearAnswers").onclick = function(){
+    MOCK.reset(); CLOUD.resetSyncState(); renderStats(); renderDanmaku(); log("已清空答卷，展示空状态");
+  };
+  $("btnCsv").onclick = function(){
+    var csv = CF.buildStatsCsv(lastStats, demoQuestion);
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    a.download = "stats-demo.csv"; a.click(); URL.revokeObjectURL(a.href);
+    log("已导出 UTF-8 BOM 统计 CSV");
+  };
+  renderStats();
+
+  $("btnArchive").onclick = function(){
+    var archive = CF.buildArchive({
+      session_id:"DEMO-2503408028-W16", course:"信息系统分析与设计", room:"DEMO",
+      generated_at:new Date().toISOString(), students:demoStudents, attendance:demoAttendance,
+      danmaku:MOCK.dump().cf_danmaku, questions:[demoQuestion], answers:MOCK.dump().cf_answers
+    });
+    $("archiveBase").textContent = archive.basePath;
+    $("archiveFiles").innerHTML = "已生成 6 类脱敏文件：<span class='pill ok'>"+Object.keys(archive.files).map(function(p){return p.split("/").pop();}).join(" · ")+"</span>";
+    log("归档已生成，学号掩码示例："+CF.maskSid("2503408028"));
+  };
+  $("btnPick").onclick = function(){
+    var r = CF.pickRandomStudent(demoStudents, demoAttendance, $("seed").value, usedPicks);
+    if(!r.student){ $("pickResult").textContent="本轮点名池已空，请点击「重置本轮」"; log("点名池为空"); return; }
+    usedPicks.push(r.student["学号"]);
+    $("pickResult").innerHTML = "本次点到：<strong>"+esc(r.student["姓名"])+"</strong>（掩码 "+esc(CF.maskSid(r.student["学号"]))+"）｜种子 "+esc(r.seed)+"｜点名池 "+r.poolSize+" 人（已排除请假/缺勤与本轮已点）";
+    log("随机点名："+r.student["姓名"]+"，种子 "+r.seed+"，同种子可复现");
+  };
+  $("btnPickReset").onclick = function(){ usedPicks=[]; $("pickResult").textContent="本轮已重置，相同种子可复现同一序列"; log("重置本轮点名记录"); };
+  log("演示页面已就绪（本地 Mock，零外部依赖）");
+})();
+</script>
+</body>
+</html>
